@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Performance Dashboard</title>
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body class="bg-gradient-to-br from-gray-100 to-gray-200 min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="bg-gradient-to-r from-blue-600 to-indigo-600 p-4 text-white shadow-lg flex justify-between items-center">
+        <h1 class="text-xl font-bold tracking-wide">🚀 Performance System</h1>
+
+        <div class="space-x-6">
+            <a href="/" class="hover:underline">Dashboard</a>
+            <a href="/employees" class="hover:underline">Employees</a>
+            <a href="/tasks" class="hover:underline">Tasks</a>
+        </div>
+    </nav>
+
+    <!-- Content -->
+    <div class="p-8 max-w-7xl mx-auto">
+        {% block content %}{% endblock %}
+    </div>
+
+</body>
+</html>

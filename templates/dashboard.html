@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2 class="text-3xl font-bold mb-8 text-gray-800">📊 Performance Dashboard</h2>
+
+<!-- KPI CARDS -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+
+    <div class="bg-white p-6 rounded-2xl shadow-lg hover:shadow-xl transition">
+        <p class="text-gray-500 text-sm">Completion Rate</p>
+        <h2 class="text-3xl font-bold text-blue-600">
+            {{ "%.2f"|format(avg_completion) }}
+        </h2>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl shadow-lg hover:shadow-xl transition">
+        <p class="text-gray-500 text-sm">On-Time Rate</p>
+        <h2 class="text-3xl font-bold text-green-600">
+            {{ "%.2f"|format(avg_on_time) }}
+        </h2>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl shadow-lg hover:shadow-xl transition">
+        <p class="text-gray-500 text-sm">Avg Delay</p>
+        <h2 class="text-3xl font-bold text-red-500">
+            {{ "%.2f"|format(avg_delay) }}
+        </h2>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl shadow-lg hover:shadow-xl transition">
+        <p class="text-gray-500 text-sm">Employees</p>
+        <h2 class="text-3xl font-bold text-gray-800">
+            {{ data|length }}
+        </h2>
+    </div>
+
+</div>
+
+<!-- CHART -->
+<div class="bg-white p-6 rounded-2xl shadow-lg mb-8">
+    <h3 class="font-semibold text-lg mb-4">📈 Completion Rate by Employee</h3>
+    <canvas id="chart"></canvas>
+</div>
+
+<!-- TABLE -->
+<div class="bg-white p-6 rounded-2xl shadow-lg">
+    <h3 class="font-semibold text-lg mb-4">👨‍💼 Employee Performance</h3>
+
+    <table class="w-full text-sm text-gray-700">
+        <thead class="bg-gray-100">
+            <tr>
+                <th class="p-3 text-left">Employee</th>
+                <th class="p-3 text-center">Completion</th>
+                <th class="p-3 text-center">On-Time</th>
+                <th class="p-3 text-center">Delay</th>
+                <th class="p-3 text-center">Score</th>
+                <th class="p-3 text-center">Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for row in data %}
+            <tr class="border-b hover:bg-gray-50 transition">
+
+                <td class="p-3 font-medium">Emp {{ row.employee_id }}</td>
+
+                <td class="text-center">
+                    {{ "%.2f"|format(row.completion_rate) }}
+                </td>
+
+                <td class="text-center">
+                    {{ "%.2f"|format(row.on_time_rate) }}
+                </td>
+
+                <td class="text-center">
+                    {{ "%.2f"|format(row.avg_delay) }}
+                </td>
+
+                <td class="text-center font-semibold">
+                    {{ "%.2f"|format(row.score) }}
+                </td>
+
+                <td class="text-center">
+                    {% if row.score > 0.7 %}
+                        <span class="px-3 py-1 bg-green-100 text-green-600 rounded-full text-xs font-semibold">
+                            🟢 Good
+                        </span>
+                    {% elif row.score > 0.4 %}
+                        <span class="px-3 py-1 bg-yellow-100 text-yellow-600 rounded-full text-xs font-semibold">
+                            🟡 Avg
+                        </span>
+                    {% else %}
+                        <span class="px-3 py-1 bg-red-100 text-red-600 rounded-full text-xs font-semibold">
+                            🔴 Poor
+                        </span>
+                    {% endif %}
+                </td>
+
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- CHART SCRIPT -->
+<script>
+new Chart(document.getElementById("chart"), {
+    type: "bar",
+    data: {
+        labels: {{ labels | safe }},
+        datasets: [{
+            label: "Completion Rate",
+            data: {{ completion | safe }},
+            backgroundColor: "#3b82f6",
+            borderRadius: 8
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { display: false }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    callback: value => value.toFixed(1)
+                }
+            }
+        }
+    }
+});
+</script>
+
+{% endblock %}
